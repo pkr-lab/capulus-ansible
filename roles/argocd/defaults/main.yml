@@ -40,6 +40,7 @@ argocd_workloads_apps:
   - github-release-watcher
   - isc-news-bot
   - isc-manager-bot
+  - isc-rechnungs-bot
   - mattermost
   - mdm
   - mediamtx
@@ -61,6 +62,7 @@ argocd_network_policy_refined_namespaces:
   - github-release-watcher
   - isc-news-bot
   - isc-manager-bot
+  - isc-rechnungs-bot
   - mdm
   - mediamtx
   - uptime-kuma
