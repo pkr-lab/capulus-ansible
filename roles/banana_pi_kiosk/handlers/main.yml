@@ -17,6 +17,12 @@
     daemon_reload: true
     state: restarted
 
+- name: timer für den harten neustart des banana pi neu starten
+  ansible.builtin.systemd:
+    name: banana-pi-hard-reboot.timer
+    daemon_reload: true
+    state: restarted
+
 - name: wol-agent des banana pi neu starten
   ansible.builtin.systemd:
     name: banana-pi-wol-agent

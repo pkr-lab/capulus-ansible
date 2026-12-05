@@ -4,6 +4,11 @@
   changed_when: false
   failed_when: false
 
+- name: systemd-journald neu starten
+  ansible.builtin.systemd:
+    name: systemd-journald.service
+    state: restarted
+
 - name: systemd-journal-upload neu starten
   ansible.builtin.systemd:
     name: systemd-journal-upload.service

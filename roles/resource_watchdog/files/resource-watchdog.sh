@@ -57,9 +57,13 @@ current_percent() {
 notify_shutdown() {
   local title="PC wird heruntergefahren (${METRIC^^})"
   local body="$(hostname): ${METRIC} >= ${THRESHOLD}% fuer ${SUSTAIN_SECONDS}s. Fahre jetzt herunter."
+  if [ "$ACTION" = "reboot" ]; then
+    title="PC wird neu gestartet (${METRIC^^})"
+    body="$(hostname): ${METRIC} >= ${THRESHOLD}% fuer ${SUSTAIN_SECONDS}s. Starte jetzt neu."
+  fi
   if [ "$DRY_RUN" = "1" ]; then
     title="[DRY RUN] ${title}"
-    body="${body} (DRY_RUN=1, kein echter Shutdown)"
+    body="${body} (DRY_RUN=1, kein echter ${ACTION})"
   fi
   curl --fail --silent --show-error --max-time 5 \
     --resolve "${NTFY_HOST}:443:${NTFY_IP}" \
@@ -91,6 +95,8 @@ notify_warning() {
   local consequence="schaltet sich der Host automatisch ab"
   if [ "$ACTION" = "notify" ]; then
     consequence="folgt ein Alarm (der Host bleibt in Betrieb)"
+  elif [ "$ACTION" = "reboot" ]; then
+    consequence="startet sich der Host automatisch neu"
   fi
   local body="$(hostname): ${METRIC} >= ${WARN_THRESHOLD}% seit ${WARN_SUSTAIN_SECONDS}s. Bei Anstieg auf ${THRESHOLD}% fuer ${SUSTAIN_SECONDS}s ${consequence}."
   curl --fail --silent --show-error --max-time 5 \
@@ -121,12 +127,16 @@ while true; do
           next_alert_at=$(( now + ALERT_REPEAT_SECONDS ))
         fi
       else
-        logger -t "resource-watchdog-${METRIC}" "${value}% >= ${THRESHOLD}% for $(( now - over_since ))s -- shutting down"
+        command="poweroff"
+        if [ "$ACTION" = "reboot" ]; then
+          command="reboot"
+        fi
+        logger -t "resource-watchdog-${METRIC}" "${value}% >= ${THRESHOLD}% for $(( now - over_since ))s -- systemctl ${command}"
         notify_shutdown
         if [ "$DRY_RUN" = "1" ]; then
-          logger -t "resource-watchdog-${METRIC}" "DRY_RUN=1 -- skipping systemctl poweroff"
+          logger -t "resource-watchdog-${METRIC}" "DRY_RUN=1 -- skipping systemctl ${command}"
         else
-          systemctl poweroff
+          systemctl "$command"
         fi
         exit 0
       fi

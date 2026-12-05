@@ -15,3 +15,5 @@ journal_upload_hosts_entry_ip: "127.0.0.1"
 journal_upload_basic_auth_user: "{{ vault_logs_write_auth_user | default('') }}"
 journal_upload_basic_auth_password: "{{ vault_logs_write_auth_password | default('') }}"
 journal_upload_credentials_group: jupload-cred
+
+journal_upload_journald_system_max_use: ""

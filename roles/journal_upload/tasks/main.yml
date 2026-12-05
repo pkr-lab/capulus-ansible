@@ -8,6 +8,32 @@
     cache_valid_time: 3600
   when: journal_upload_enabled | bool
 
+- name: Drop-in-Verzeichnis für journald anlegen
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  when: journal_upload_journald_system_max_use | length > 0
+
+- name: journald-Aufbewahrung konfigurieren
+  ansible.builtin.template:
+    src: journald-aufbewahrung.conf.j2
+    dest: /etc/systemd/journald.conf.d/50-aufbewahrung.conf
+    owner: root
+    group: root
+    mode: "0644"
+  when: journal_upload_journald_system_max_use | length > 0
+  notify: systemd-journald neu starten
+
+- name: journald-Aufbewahrung entfernen (journal_upload_journald_system_max_use leer)
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d/50-aufbewahrung.conf
+    state: absent
+  when: journal_upload_journald_system_max_use | length == 0
+  notify: systemd-journald neu starten
+
 - name: homeserver-root-ca verteilen (tls-prüfung des log-endpunkts)
   ansible.builtin.include_role:
     name: homeserver_ca
