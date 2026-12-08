@@ -170,6 +170,8 @@
         interface_in: "{{ libvirt_host_bridge_name }}"
         interface_out: "{{ libvirt_host_bridge_name }}"
         comment: "libvirt bridge LAN <-> VM"
+      retries: 3
+      delay: 5
       when: libvirt_host_ufw_binary.stat.exists
 
 - name: Storage-Pool-Verzeichnis anlegen

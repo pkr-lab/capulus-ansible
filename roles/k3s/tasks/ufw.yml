@@ -7,6 +7,8 @@
     proto: tcp
     src: "{{ item }}"
     comment: "k3s API ({{ item }})"
+  retries: 3
+  delay: 5
   loop: "{{ k3s_ufw_api_sources }}"
 
 - name: etcd-peer- und client-ports (2379-2380) nur von den anderen servern erlauben
@@ -16,6 +18,8 @@
     proto: tcp
     src: "{{ item }}"
     comment: "etcd peer ({{ item }})"
+  retries: 3
+  delay: 5
   loop: >-
     {{
       (groups['k3s_servers'] | difference([inventory_hostname]) | map('extract', hostvars, 'ansible_host') | list)
