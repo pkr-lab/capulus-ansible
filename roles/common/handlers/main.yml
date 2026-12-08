@@ -7,3 +7,13 @@
 - name: sysctl neu laden
   ansible.builtin.command: sysctl --system
   changed_when: false
+
+- name: systemd-journald neu starten
+  ansible.builtin.systemd:
+    name: systemd-journald.service
+    state: restarted
+
+- name: rsyslog neu starten
+  ansible.builtin.systemd:
+    name: rsyslog.service
+    state: restarted

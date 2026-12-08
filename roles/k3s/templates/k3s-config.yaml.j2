@@ -42,6 +42,9 @@ node-taint:
 cluster-cidr: "{{ k3s_pod_cidr }}"
 service-cidr: "{{ k3s_service_cidr }}"
 node-name: "{{ k3s_node_name }}"
+{% if k3s_node_ip | length > 0 %}
+node-ip: "{{ k3s_node_ip }}"
+{% endif %}
 resolv-conf: {{ k3s_resolv_conf_path }}
 {% if k3s_secrets_encryption_enabled | bool %}
 secrets-encryption: true
@@ -54,9 +57,14 @@ kube-apiserver-arg:
   - "audit-log-maxbackup={{ k3s_audit_log_max_backups }}"
   - "audit-log-maxsize={{ k3s_audit_log_max_size_mb }}"
 {% endif %}
-{% if k3s_kubelet_memory_protection_enabled | bool %}
 kubelet-arg:
+{% if k3s_kubelet_memory_protection_enabled | bool %}
   - "eviction-hard=memory.available<{{ k3s_kubelet_eviction_hard_memory }}"
   - "system-reserved=memory={{ k3s_kubelet_system_reserved_memory }}"
   - "kube-reserved=memory={{ k3s_kubelet_kube_reserved_memory }}"
+{% endif %}
+  - "image-gc-high-threshold={{ k3s_kubelet_image_gc_high_threshold }}"
+  - "image-gc-low-threshold={{ k3s_kubelet_image_gc_low_threshold }}"
+{% if k3s_kubelet_image_maximum_gc_age | length > 0 %}
+  - "image-maximum-gc-age={{ k3s_kubelet_image_maximum_gc_age }}"
 {% endif %}

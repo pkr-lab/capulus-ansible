@@ -1,5 +1,6 @@
 ---
 k3s_node_name: "{{ inventory_hostname }}"
+k3s_node_ip: ""
 k3s_mode: single
 k3s_primary_host: "{{ (groups['k3s_primary'] | default([]))[0] | default('') }}"
 k3s_helm_release: "v3.22.1"
