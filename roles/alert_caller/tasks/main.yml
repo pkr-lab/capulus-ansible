@@ -222,11 +222,15 @@
             port: "22"
             proto: tcp
             comment: "SSH"
+          retries: 3
+          delay: 5
 
         - name: UFW Default für eingehenden Verkehr auf deny
           community.general.ufw:
             default: deny
             direction: incoming
+          retries: 3
+          delay: 5
 
         - name: Webhook-Port nur aus den erlaubten Netzen öffnen
           community.general.ufw:
@@ -235,6 +239,8 @@
             proto: tcp
             src: "{{ item }}"
             comment: "alert-caller webhook"
+          retries: 3
+          delay: 5
           loop: "{{ alert_caller_webhook_sources }}"
 
         - name: RTP-Portbereich öffnen
@@ -243,10 +249,14 @@
             port: "{{ alert_caller_rtp_port_min }}:{{ alert_caller_rtp_port_max }}"
             proto: udp
             comment: "alert-caller RTP"
+          retries: 3
+          delay: 5
 
         - name: UFW aktivieren
           community.general.ufw:
             state: enabled
+          retries: 3
+          delay: 5
 
     - name: alert-caller aktivieren und starten
       ansible.builtin.systemd:

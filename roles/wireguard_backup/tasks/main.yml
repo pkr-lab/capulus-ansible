@@ -54,6 +54,8 @@
     port: "{{ wireguard_backup_port }}"
     proto: udp
     comment: "WireGuard backup VPN (Tailscale-Ausfallsicherung, siehe https://github.com/pkr-lab/pkr-lab-docs/blob/main/capulus-core/c-netzwerk-dns/c0011-wireguard-backup.md)"
+  retries: 3
+  delay: 5
 
 - name: wg-quick-dienst für den backup-tunnel aktivieren und starten
   ansible.builtin.systemd:

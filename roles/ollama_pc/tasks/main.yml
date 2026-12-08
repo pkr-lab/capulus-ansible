@@ -238,6 +238,8 @@
     proto: tcp
     from_ip: "{{ item }}"
     comment: "SSH (Ollama-PC)"
+  retries: 3
+  delay: 5
   loop: "{{ ollama_pc_ufw_ssh_sources }}"
   when: ollama_pc_ufw_enabled | bool
 
@@ -248,6 +250,8 @@
     proto: tcp
     from_ip: "{{ item }}"
     comment: "Ollama API (Homeserver)"
+  retries: 3
+  delay: 5
   loop: "{{ ollama_pc_ufw_allowed_sources }}"
   when: ollama_pc_ufw_enabled | bool
 
@@ -256,6 +260,8 @@
     state: enabled
     policy: deny
     direction: incoming
+  retries: 3
+  delay: 5
   when: ollama_pc_ufw_enabled | bool
 
 - name: ollama.service aktivieren und starten

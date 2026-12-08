@@ -107,16 +107,22 @@
     port: "22"
     proto: tcp
     comment: "SSH"
+  retries: 3
+  delay: 5
 
 - name: ufw-standardrichtlinie für eingehenden verkehr auf deny setzen
   community.general.ufw:
     default: deny
     direction: incoming
+  retries: 3
+  delay: 5
 
 - name: ufw-standardrichtlinie für ausgehenden verkehr auf allow setzen
   community.general.ufw:
     default: allow
     direction: outgoing
+  retries: 3
+  delay: 5
 
 - name: http (port 80) für den traefik-ingress erlauben
   community.general.ufw:
@@ -124,6 +130,8 @@
     port: "80"
     proto: tcp
     comment: "HTTP Traefik ingress"
+  retries: 3
+  delay: 5
 
 - name: https (port 443) erlauben
   community.general.ufw:
@@ -131,6 +139,8 @@
     port: "443"
     proto: tcp
     comment: "HTTPS Traefik ingress"
+  retries: 3
+  delay: 5
 
 - name: k3s-api (6443) nur von den freigegebenen quellen erlauben
   community.general.ufw:
@@ -139,6 +149,8 @@
     proto: tcp
     src: "{{ item }}"
     comment: "k3s API ({{ item }})"
+  retries: 3
+  delay: 5
   loop: "{{ common_ufw_k3s_api_sources }}"
 
 - name: regeln für den argocd-nodeport 30080 entfernen (nodeport entfällt, argocd läuft über den ingress)
@@ -148,6 +160,8 @@
     proto: tcp
     src: "{{ item }}"
     delete: true
+  retries: 3
+  delay: 5
   loop:
     - "{{ local_subnet }}"
     - "100.64.0.0/10"
@@ -159,6 +173,8 @@
     port: "30080"
     proto: tcp
     delete: true
+  retries: 3
+  delay: 5
 
 - name: nutzlose regel für den argocd-nodeport 30443 entfernen (server spricht dort klartext, kein tls)
   community.general.ufw:
@@ -166,6 +182,8 @@
     port: "30443"
     proto: tcp
     delete: true
+  retries: 3
+  delay: 5
 
 - name: tailscale-wireguard (udp 41641) erlauben
   community.general.ufw:
@@ -173,6 +191,8 @@
     port: "41641"
     proto: udp
     comment: "Tailscale WireGuard VPN"
+  retries: 3
+  delay: 5
 
 - name: flannel-vxlan (udp 8472) und kubelet (10250) nur aus dem lan erlauben
   community.general.ufw:
@@ -180,6 +200,8 @@
     port: "{{ item.port }}"
     proto: "{{ item.proto }}"
     src: "{{ local_subnet }}"
+  retries: 3
+  delay: 5
   loop:
     - {port: "8472", proto: udp}
     - {port: "10250", proto: tcp}
@@ -191,6 +213,8 @@
     port: "{{ item.port }}"
     proto: "{{ item.proto }}"
     delete: true
+  retries: 3
+  delay: 5
   loop:
     - {port: "6443", proto: tcp}
     - {port: "10250", proto: tcp}
@@ -201,18 +225,24 @@
     rule: allow
     src: "{{ k3s_pod_cidr }}"
     comment: "k3s pod CIDR traffic"
+  retries: 3
+  delay: 5
 
 - name: gesamten verkehr aus dem service-cidr von k3s erlauben
   community.general.ufw:
     rule: allow
     src: "{{ k3s_service_cidr }}"
     comment: "k3s service CIDR traffic"
+  retries: 3
+  delay: 5
 
 - name: gesamten verkehr aus dem lokalen lan erlauben
   community.general.ufw:
     rule: allow
     src: "{{ local_subnet }}"
     comment: "Local LAN subnet access"
+  retries: 3
+  delay: 5
   when: common_ufw_lan_allow_all | bool
 
 - name: gesamten verkehr aus dem tailscale-netz erlauben
@@ -220,6 +250,8 @@
     rule: allow
     src: "100.64.0.0/10"
     comment: "Tailscale VPN network"
+  retries: 3
+  delay: 5
   when: common_ufw_tailnet_allow_all | bool
 
 - name: infrastruktur-hosts mit vollzugriff erlauben
@@ -227,6 +259,8 @@
     rule: allow
     src: "{{ item }}"
     comment: "Infrastruktur-Host (Vollzugriff)"
+  retries: 3
+  delay: 5
   loop: "{{ common_ufw_trusted_hosts }}"
   when: not (common_ufw_lan_allow_all | bool)
 
@@ -237,6 +271,8 @@
     proto: "{{ item.proto }}"
     src: "{{ local_subnet }}"
     comment: "{{ item.comment }}"
+  retries: 3
+  delay: 5
   loop: "{{ common_ufw_lan_services }}"
   when: not (common_ufw_lan_allow_all | bool)
 
@@ -245,6 +281,8 @@
     rule: allow
     src: "{{ local_subnet }}"
     delete: true
+  retries: 3
+  delay: 5
   when: not (common_ufw_lan_allow_all | bool)
 
 - name: pauschale tailnet-regel entfernen
@@ -252,11 +290,15 @@
     rule: allow
     src: "100.64.0.0/10"
     delete: true
+  retries: 3
+  delay: 5
   when: not (common_ufw_tailnet_allow_all | bool)
 
 - name: ufw aktivieren
   community.general.ufw:
     state: enabled
+  retries: 3
+  delay: 5
 
 - name: prüfen dass ufw aktiv ist
   ansible.builtin.command: ufw status verbose
