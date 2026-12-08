@@ -18,3 +18,9 @@ tailscale_auth_key: !vault |
 vmagent_remote_write_url: "https://vm-write.tech.homeserver/api/v1/write"
 
 journal_upload_hosts_entry_ip: "192.168.178.94"
+
+journal_upload_journald_system_max_use: "100M"
+
+resource_watchdog_action: reboot
+
+banana_pi_kiosk_hard_reboot_enabled: true

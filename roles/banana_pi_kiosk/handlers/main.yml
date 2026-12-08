@@ -17,6 +17,16 @@
     daemon_reload: true
     state: restarted
 
+- name: timer für den harten neustart des banana pi neu starten
+  ansible.builtin.systemd:
+    name: banana-pi-hard-reboot.timer
+    daemon_reload: true
+    state: restarted
+  register: banana_pi_kiosk_hard_reboot_handler_result
+  failed_when:
+    - banana_pi_kiosk_hard_reboot_handler_result is failed
+    - not (ansible_check_mode and 'Could not find' in (banana_pi_kiosk_hard_reboot_handler_result.msg | default('')))
+
 - name: wol-agent des banana pi neu starten
   ansible.builtin.systemd:
     name: banana-pi-wol-agent

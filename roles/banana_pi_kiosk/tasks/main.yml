@@ -404,3 +404,46 @@
   failed_when:
     - banana_pi_kiosk_deaktivieren_result_3 is failed
     - "'Could not find' not in (banana_pi_kiosk_deaktivieren_result_3.msg | default(''))"
+
+- name: alten manuellen cron-neustart um 03:00 entfernen
+  ansible.builtin.lineinfile:
+    path: /var/spool/cron/crontabs/root
+    regexp: '^0 3 \* \* \* /sbin/shutdown -r now\s*$'
+    state: absent
+  when: banana_pi_kiosk_enabled | bool and banana_pi_kiosk_hard_reboot_enabled | bool
+
+- name: Harten-Neustart-systemd-Service + Timer deployen
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "/etc/systemd/system/{{ item }}"
+    owner: root
+    group: root
+    mode: "0644"
+  loop:
+    - banana-pi-hard-reboot.service
+    - banana-pi-hard-reboot.timer
+  when: banana_pi_kiosk_enabled | bool and banana_pi_kiosk_hard_reboot_enabled | bool
+  notify: timer für den harten neustart des banana pi neu starten
+
+- name: Harten-Neustart-Timer aktivieren
+  ansible.builtin.systemd:
+    name: banana-pi-hard-reboot.timer
+    daemon_reload: true
+    enabled: true
+    state: started
+  when: banana_pi_kiosk_enabled | bool and banana_pi_kiosk_hard_reboot_enabled | bool
+  register: banana_pi_kiosk_hard_reboot_timer_result
+  failed_when:
+    - banana_pi_kiosk_hard_reboot_timer_result is failed
+    - not (ansible_check_mode and 'Could not find' in (banana_pi_kiosk_hard_reboot_timer_result.msg | default('')))
+
+- name: Harten-Neustart-Timer deaktivieren (banana_pi_kiosk_hard_reboot_enabled false)
+  ansible.builtin.systemd:
+    name: banana-pi-hard-reboot.timer
+    enabled: false
+    state: stopped
+  when: not (banana_pi_kiosk_hard_reboot_enabled | bool) or not (banana_pi_kiosk_enabled | bool)
+  register: banana_pi_kiosk_deaktivieren_result_4
+  failed_when:
+    - banana_pi_kiosk_deaktivieren_result_4 is failed
+    - "'Could not find' not in (banana_pi_kiosk_deaktivieren_result_4.msg | default(''))"
