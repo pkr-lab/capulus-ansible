@@ -12,3 +12,7 @@ common_ufw_lan_services: []
 
 common_disabled_services:
   - ModemManager.service
+
+common_journald_system_max_use: ""
+
+common_rsyslog_drop_runc_apparmor_audit: true

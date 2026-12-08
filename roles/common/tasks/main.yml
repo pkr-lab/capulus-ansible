@@ -369,3 +369,59 @@
   failed_when:
     - common_disabled_services_result is failed
     - "'Could not find' not in (common_disabled_services_result.msg | default(''))"
+
+- name: journald-größe begrenzen
+  when: common_journald_system_max_use | length > 0
+  block:
+    - name: drop-in-verzeichnis für journald anlegen
+      ansible.builtin.file:
+        path: /etc/systemd/journald.conf.d
+        state: directory
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: journald-obergrenze ablegen
+      ansible.builtin.copy:
+        dest: /etc/systemd/journald.conf.d/40-groesse.conf
+        owner: root
+        group: root
+        mode: "0644"
+        content: |
+          [Journal]
+          SystemMaxUse={{ common_journald_system_max_use }}
+      notify: systemd-journald neu starten
+
+- name: journald-obergrenze entfernen (common_journald_system_max_use leer)
+  ansible.builtin.file:
+    path: /etc/systemd/journald.conf.d/40-groesse.conf
+    state: absent
+  when: common_journald_system_max_use | length == 0
+  notify: systemd-journald neu starten
+
+- name: prüfen ob rsyslog eingerichtet ist
+  ansible.builtin.stat:
+    path: /etc/rsyslog.d
+  register: common_rsyslog_dir
+
+- name: apparmor-audit-meldungen von runc aus syslog und kern.log filtern
+  ansible.builtin.copy:
+    dest: /etc/rsyslog.d/15-runc-apparmor-audit.conf
+    owner: root
+    group: root
+    mode: "0644"
+    content: |
+      if $msg contains 'operation="change_onexec"' and $msg contains 'name="cri-containerd.apparmor.d"' then stop
+  when:
+    - common_rsyslog_dir.stat.exists
+    - common_rsyslog_drop_runc_apparmor_audit | bool
+  notify: rsyslog neu starten
+
+- name: runc-apparmor-filter entfernen (common_rsyslog_drop_runc_apparmor_audit false)
+  ansible.builtin.file:
+    path: /etc/rsyslog.d/15-runc-apparmor-audit.conf
+    state: absent
+  when:
+    - common_rsyslog_dir.stat.exists
+    - not (common_rsyslog_drop_runc_apparmor_audit | bool)
+  notify: rsyslog neu starten
