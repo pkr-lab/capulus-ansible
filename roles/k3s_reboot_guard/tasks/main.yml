@@ -29,7 +29,7 @@
       changed_when: false
       check_mode: false
       failed_when: k3s_reboot_guard_ready.stdout != 'True'
-      loop: "{{ k3s_reboot_guard_peers }}"
+      loop: "{{ k3s_reboot_guard_peers | default([]) }}"
 
     - name: etcd-Gesundheit über die API des Peers prüfen
       ansible.builtin.command: kubectl get --raw=/readyz/etcd
@@ -40,7 +40,7 @@
       changed_when: false
       check_mode: false
       failed_when: k3s_reboot_guard_etcd.stdout != 'ok'
-      loop: "{{ k3s_reboot_guard_peers }}"
+      loop: "{{ k3s_reboot_guard_peers | default([]) }}"
 
     - name: Laufzeit des Peers lesen
       ansible.builtin.command: cat /proc/uptime
@@ -49,7 +49,7 @@
       changed_when: false
       check_mode: false
       failed_when: (k3s_reboot_guard_uptime.stdout.split()[0] | float) < k3s_reboot_guard_peer_min_uptime_seconds
-      loop: "{{ k3s_reboot_guard_peers }}"
+      loop: "{{ k3s_reboot_guard_peers | default([]) }}"
 
     - name: Neustart freigeben
       ansible.builtin.set_fact:
