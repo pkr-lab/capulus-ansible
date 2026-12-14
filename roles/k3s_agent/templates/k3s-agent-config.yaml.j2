@@ -12,6 +12,3 @@ kubelet-arg:
 {% endif %}
   - "image-gc-high-threshold={{ k3s_kubelet_image_gc_high_threshold }}"
   - "image-gc-low-threshold={{ k3s_kubelet_image_gc_low_threshold }}"
-{% if k3s_kubelet_image_maximum_gc_age | length > 0 %}
-  - "image-maximum-gc-age={{ k3s_kubelet_image_maximum_gc_age }}"
-{% endif %}
