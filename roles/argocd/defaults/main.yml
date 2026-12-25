@@ -44,6 +44,7 @@ argocd_workloads_apps:
   - isc-auskunft-bot
   - isc-abzeichen-bot
   - isc-anwesenheit-bot
+  - isc-duplikate-bot
   - mattermost
   - mdm
   - mediamtx
@@ -69,6 +70,7 @@ argocd_network_policy_refined_namespaces:
   - isc-auskunft-bot
   - isc-abzeichen-bot
   - isc-anwesenheit-bot
+  - isc-duplikate-bot
   - mdm
   - mediamtx
   - uptime-kuma
