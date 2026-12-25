@@ -41,6 +41,7 @@ argocd_workloads_apps:
   - isc-news-bot
   - isc-manager-bot
   - isc-rechnungs-bot
+  - isc-auskunft-bot
   - isc-abzeichen-bot
   - isc-anwesenheit-bot
   - mattermost
@@ -65,6 +66,7 @@ argocd_network_policy_refined_namespaces:
   - isc-news-bot
   - isc-manager-bot
   - isc-rechnungs-bot
+  - isc-auskunft-bot
   - isc-abzeichen-bot
   - isc-anwesenheit-bot
   - mdm
