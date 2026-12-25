@@ -42,6 +42,7 @@ argocd_workloads_apps:
   - isc-manager-bot
   - isc-rechnungs-bot
   - isc-auskunft-bot
+  - isc-nachweis-bot
   - isc-abzeichen-bot
   - isc-anwesenheit-bot
   - isc-duplikate-bot
@@ -68,6 +69,7 @@ argocd_network_policy_refined_namespaces:
   - isc-manager-bot
   - isc-rechnungs-bot
   - isc-auskunft-bot
+  - isc-nachweis-bot
   - isc-abzeichen-bot
   - isc-anwesenheit-bot
   - isc-duplikate-bot
