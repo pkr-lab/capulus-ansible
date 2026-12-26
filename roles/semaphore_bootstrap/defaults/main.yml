@@ -142,7 +142,7 @@ semaphore_projects:
         ssh_key: semaphore-ssh-key
         content: |
           [banana_pis]
-          vereinsheim-alarmmonitor ansible_host={{ hostvars['vereinsheim-alarmmonitor']['ansible_host'] }} ansible_user={{ hostvars['vereinsheim-alarmmonitor']['ansible_user'] }} banana_pi_kiosk_user={{ hostvars['vereinsheim-alarmmonitor']['banana_pi_kiosk_user'] }} banana_pi_kiosk_station={{ hostvars['vereinsheim-alarmmonitor']['banana_pi_kiosk_station'] }}
+          vereinsheim-alarmmonitor ansible_host=100.123.214.4 ansible_user=pela banana_pi_kiosk_user=pela banana_pi_kiosk_station=1002011_Fahrzeughalle
     templates:
       - name: "Deploy Banana-Pi Alarmmonitore"
         playbook: banana-pi-kiosks.yml
