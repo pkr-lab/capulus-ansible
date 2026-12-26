@@ -1,6 +1,6 @@
 ---
 
-k3s_node_name: homeserver
+k3s_node_name: controlplane-0
 k3s_mode: init
 
 libvirt_host_bridge_interface: "{{ network_interface }}"
