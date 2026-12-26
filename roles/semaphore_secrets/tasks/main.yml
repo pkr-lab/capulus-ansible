@@ -158,5 +158,5 @@
       - "Next steps:"
       - "  1) Wait ~3 minutes for ArgoCD to deploy the semaphore app."
       - "  2) Open the URL, log in, change the admin password."
-      - "  3) Create your first Project (see https://github.com/pkr-lab/pkr-lab-docs/blob/main/capulus-ansible/b-kubernetes-gitops/b0030-semaphore.md)."
+      - "  3) Create your first Project (see https://github.com/pkr-lab/docs/blob/main/capulus/capulus-ansible/02000_Tech/02100_Cluster/02103_Semaphore/index.md)."
       - "=================================================="
