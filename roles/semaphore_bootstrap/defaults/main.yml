@@ -32,8 +32,8 @@ semaphore_default_environment:
     ANSIBLE_VAULT_PASSWORD_FILE: /var/run/semaphore-secrets/ansible_vault_password
 
 semaphore_projects:
-  - name: home-server
-    description: "Deploy / re-provision the home-server itself."
+  - name: controlplane-0
+    description: "Deploy / re-provision controlplane-0."
     repository:
       name: home-server-git
       url: "{{ semaphore_ansible_repo_url }}"
@@ -64,15 +64,15 @@ semaphore_projects:
           [ugreen_nas]
           ugreen-nas ansible_host=192.168.178.97
     templates:
-      - name: "Deploy Home Server"
+      - name: "Deploy controlplane-0"
         playbook: site.yml
         inventory: homeservers
         environment: default-env
         vault_key: vault-password
-        description: "Run the full site.yml against the home-server (recursive)."
+        description: "Run the full site.yml against controlplane-0."
     schedules:
       - name: "Daily 06:00"
-        template: "Deploy Home Server"
+        template: "Deploy controlplane-0"
         cron: "0 6 * * *"
         active: true
 

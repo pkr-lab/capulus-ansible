@@ -12,3 +12,5 @@ k3s_resolv_search:
 k3s_snapshot_copy_enabled: true
 k3s_snapshot_nfs_server: 192.168.178.97
 k3s_snapshot_nfs_export: /volume1/k8s-storage/k3s-etcd-snapshots
+k3s_tls_san_extra:
+  - homeserver
