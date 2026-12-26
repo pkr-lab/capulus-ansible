@@ -342,13 +342,23 @@
   ansible.builtin.debug:
     msg: "Helm installed: {{ k3s_helm_version.stdout }}"
 
-- name: warten bis die system-pods bereit sind
+- name: bereite nodes ermitteln
+  ansible.builtin.command: >-
+    kubectl get nodes
+    -o jsonpath='{range .items[*]}{.metadata.name}{" "}{.status.conditions[?(@.type=="Ready")].status}{"\n"}{end}'
+  register: k3s_node_readiness
+  changed_when: false
+  check_mode: false
+  environment:
+    KUBECONFIG: /etc/rancher/k3s/k3s.yaml
+
+- name: warten bis die system-pods auf bereiten nodes bereit sind
   ansible.builtin.command: >
     kubectl wait --for=condition=Ready pods
     --all
     -n kube-system
     --timeout=300s
-    --field-selector=status.phase!=Succeeded
+    --field-selector=status.phase!=Succeeded,spec.nodeName={{ item }}
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   register: k3s_core_pods_ready
@@ -356,6 +366,10 @@
   failed_when:
     - k3s_core_pods_ready.rc != 0
     - "'no matching resources' not in k3s_core_pods_ready.stderr"
+  loop: >-
+    {{ (k3s_node_readiness.stdout_lines
+        | select('search', ' True$')
+        | map('split') | map('first') | list) + [''] }}
 
 - name: status der system-pods lesen
   ansible.builtin.command: kubectl get pods -n kube-system --no-headers
