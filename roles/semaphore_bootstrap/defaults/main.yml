@@ -102,4 +102,76 @@ semaphore_projects:
         vault_key: vault-password
         description: "apt-Update, k3s-Agent, thermal_watchdog, resource_watchdog auf controlplane-1."
 
+  - name: worker-1
+    description: "Deploy k3s-Agent + Watchdogs auf worker-1."
+    repository:
+      name: home-server-git
+      url: "{{ semaphore_ansible_repo_url }}"
+      branch: main
+    environments:
+      - "{{ semaphore_default_environment }}"
+    inventories:
+      - name: worker_1_only
+        type: static
+        ssh_key: semaphore-ssh-key
+        content: |
+          [k3s_agents]
+          worker-1 ansible_host={{ hostvars['worker-1']['ansible_host'] }}
+
+          [k3s_primary]
+          controlplane-0 ansible_host={{ hostvars['controlplane-0']['ansible_host'] }}
+    templates:
+      - name: "Deploy worker-1"
+        playbook: worker-1.yml
+        inventory: worker_1_only
+        environment: default-env
+        vault_key: vault-password
+        description: "apt-Update, k3s-Agent, Watchdogs und ENTW-VM-Host auf worker-1."
+
+  - name: banana-pi-kiosks
+    description: "Banana-Pi-Alarmmonitore einrichten."
+    repository:
+      name: home-server-git
+      url: "{{ semaphore_ansible_repo_url }}"
+      branch: main
+    environments:
+      - "{{ semaphore_default_environment }}"
+    inventories:
+      - name: banana_pis
+        type: static
+        ssh_key: semaphore-ssh-key
+        content: |
+          [banana_pis]
+          vereinsheim-alarmmonitor ansible_host={{ hostvars['vereinsheim-alarmmonitor']['ansible_host'] }} ansible_user={{ hostvars['vereinsheim-alarmmonitor']['ansible_user'] }} banana_pi_kiosk_user={{ hostvars['vereinsheim-alarmmonitor']['banana_pi_kiosk_user'] }} banana_pi_kiosk_station={{ hostvars['vereinsheim-alarmmonitor']['banana_pi_kiosk_station'] }}
+    templates:
+      - name: "Deploy Banana-Pi Alarmmonitore"
+        playbook: banana-pi-kiosks.yml
+        inventory: banana_pis
+        environment: default-env
+        vault_key: vault-password
+        description: "Kiosk, Monitoring und Watchdogs auf den Banana-Pi-Alarmmonitoren."
+
+  - name: xibo-displays
+    description: "xibosignage-Displays einrichten."
+    repository:
+      name: home-server-git
+      url: "{{ semaphore_ansible_repo_url }}"
+      branch: main
+    environments:
+      - "{{ semaphore_default_environment }}"
+    inventories:
+      - name: xibo_displays
+        type: static
+        ssh_key: semaphore-ssh-key
+        content: |
+          [xibo_displays]
+          infotafel ansible_host={{ hostvars['infotafel']['ansible_host'] }} ansible_user={{ hostvars['infotafel']['ansible_user'] }} xibo_kiosk_user={{ hostvars['infotafel']['xibo_kiosk_user'] }}
+    templates:
+      - name: "Deploy xibosignage Displays"
+        playbook: xibo-kiosks.yml
+        inventory: xibo_displays
+        environment: default-env
+        vault_key: vault-password
+        description: "Slideshow-Kiosk, Monitoring und Watchdogs auf den Displays."
+
 semaphore_bootstrap_delete_orphan_projects: true
