@@ -63,6 +63,9 @@ semaphore_projects:
 
           [ugreen_nas]
           ugreen-nas ansible_host=192.168.178.97
+
+          [ollama_pcs]
+          ollama-pc ansible_host=192.168.178.66 ansible_user=pke
     templates:
       - name: "Deploy controlplane-0"
         playbook: site.yml
