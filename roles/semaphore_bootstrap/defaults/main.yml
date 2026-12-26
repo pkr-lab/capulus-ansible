@@ -165,7 +165,6 @@ semaphore_projects:
         ssh_key: semaphore-ssh-key
         content: |
           [xibo_displays]
-          infotafel ansible_host={{ hostvars['infotafel']['ansible_host'] }} ansible_user={{ hostvars['infotafel']['ansible_user'] }} xibo_kiosk_user={{ hostvars['infotafel']['xibo_kiosk_user'] }}
     templates:
       - name: "Deploy xibosignage Displays"
         playbook: xibo-kiosks.yml
