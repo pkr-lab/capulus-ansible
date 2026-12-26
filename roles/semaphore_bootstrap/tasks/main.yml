@@ -9,6 +9,10 @@
       them without a vault password. Set semaphore_vault_password in
       group_vars/all.yml (ansible-vault encrypted).
 
+- name: semaphore-bootstrap im dry-run überspringen
+  ansible.builtin.meta: end_host
+  when: ansible_check_mode
+
 - name: warten bis das semaphore-deployment angelegt ist
   ansible.builtin.command:
     cmd: kubectl -n {{ semaphore_namespace }} get deploy semaphore
