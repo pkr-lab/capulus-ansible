@@ -90,6 +90,7 @@ semaphore_projects:
         ssh_key: semaphore-ssh-key
         content: |
           [k3s_servers]
+          controlplane-0 ansible_host={{ hostvars['controlplane-0']['ansible_host'] }}
           controlplane-1 ansible_host={{ hostvars['controlplane-1']['ansible_host'] }}
 
           [k3s_primary]

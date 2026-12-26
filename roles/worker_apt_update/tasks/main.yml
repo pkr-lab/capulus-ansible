@@ -114,7 +114,7 @@
     - k3s_reboot_guard_ok | default(true) | bool
     - worker_apt_update_drain_ok | default(true) | bool
     - inventory_hostname in groups['k3s_servers'] | default([])
-  delegate_to: "{{ groups['k3s_servers'] | difference([inventory_hostname]) | first }}"
+  delegate_to: "{{ groups['k3s_servers'] | default([]) | difference([inventory_hostname]) | first | default(inventory_hostname) }}"
   environment:
     KUBECONFIG: "{{ worker_apt_update_kubeconfig }}"
   block:
