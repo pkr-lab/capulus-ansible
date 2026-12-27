@@ -56,7 +56,6 @@
   retries: 3
   delay: 5
   loop: "{{ k3s_agent_ufw_trusted_hosts }}"
-  when: k3s_agent_ufw_enable | bool
 
 - name: veraltete offene regeln entfernen
   community.general.ufw:
@@ -71,7 +70,6 @@
     - {port: "22", proto: tcp}
     - {src: "{{ local_subnet }}"}
     - {port: "10250", proto: tcp, src: "{{ local_subnet }}"}
-  when: k3s_agent_ufw_enable | bool
 
 - name: ssh aus dem lan erlauben
   community.general.ufw:
@@ -82,7 +80,6 @@
     comment: "SSH (LAN)"
   retries: 3
   delay: 5
-  when: k3s_agent_ufw_enable | bool
 
 - name: tailscale-wireguard erlauben
   community.general.ufw:
@@ -92,7 +89,6 @@
     comment: "Tailscale WireGuard VPN"
   retries: 3
   delay: 5
-  when: k3s_agent_ufw_enable | bool
 
 - name: bridge für virtuelle maschinen weiterleiten
   community.general.ufw:
@@ -103,7 +99,7 @@
     comment: "libvirt bridge LAN <-> VM"
   retries: 3
   delay: 5
-  when: k3s_agent_ufw_enable | bool and k3s_agent_ufw_vm_bridge | length > 0
+  when: k3s_agent_ufw_vm_bridge | length > 0
 
 - name: ufw aktivieren
   community.general.ufw:
@@ -112,4 +108,3 @@
     direction: incoming
   retries: 3
   delay: 5
-  when: k3s_agent_ufw_enable | bool

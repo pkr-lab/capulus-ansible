@@ -219,6 +219,7 @@
   ansible.builtin.slurp:
     src: "{{ banana_pi_kiosk_wol_agent_token_path }}"
   register: banana_pi_kiosk_wol_agent_token_raw
+  no_log: true
   when: banana_pi_kiosk_enabled | bool and banana_pi_kiosk_wol_agent_enabled | bool
 
 - name: TLS-Zertifikat und -Schlüssel für den WoL-HTTP-Agent prüfen

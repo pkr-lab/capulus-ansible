@@ -1,0 +1,14 @@
+---
+- name: Uncordon nach Provisioning {{ uncordon_node | default('') }}
+  hosts: k3s_primary
+  become: true
+  tags: [uncordon, kubernetes]
+  tasks:
+    - name: "node schedulable halten {{ uncordon_node | default('') }}"
+      ansible.builtin.command:
+        cmd: kubectl uncordon {{ uncordon_node }}
+      register: uncordon_result
+      changed_when: "'uncordoned' in uncordon_result.stdout"
+      failed_when: >
+        uncordon_result.rc != 0 and
+        'not found' not in uncordon_result.stderr

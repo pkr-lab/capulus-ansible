@@ -120,6 +120,7 @@
     executable: /bin/bash
   register: argocd_initial_password
   changed_when: false
+  no_log: true
   environment:
     KUBECONFIG: /etc/rancher/k3s/k3s.yaml
   when: argocd_secret_check.stdout | length > 0

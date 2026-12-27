@@ -26,6 +26,7 @@ Ansible-Playbooks und Rollen für das Capulus-Homelab: provisioniert die Ubuntu-
 | `prod.yml`, `entw.yml` | PROD- und ENTW-Cluster in den KVM-VMs |
 | `banana-pi-kiosks.yml`, `xibo-kiosks.yml` | Kiosk-Pis (Banana Pi, Raspberry Pi) |
 | `alert-caller.yml` | Telefon-Alarmierung (externe VM und Vereinsheim-Pi) |
+| `uncordon-node.yml` | von `controlplane-1.yml` und `worker-1.yml` importiert, hebt den Cordon des Nodes auf |
 | `render-bootstrap.yml` | erzeugt `argocd/bootstrap/` in capulus-core |
 | `vaultwarden-restore.yml` | Wiederherstellung von Vaultwarden |
 | `roles/<rolle>/` | `defaults/`, `tasks/`, `templates/`; Tags entsprechen dem Rollennamen mit Bindestrich |
@@ -67,5 +68,5 @@ cmp files/homeserver-root-ca.pem <(curl -fsSL https://raw.githubusercontent.com/
 
 - **Claude committet und pusht nicht.** Commits, Pushes und PRs macht ausschließlich der Nutzer. Änderungen nur im Arbeitsverzeichnis vorbereiten, am Ende kurz zusammenfassen und einen passenden Commit-Text vorschlagen. Ausnahme nur, wenn der Nutzer es in der jeweiligen Anfrage ausdrücklich verlangt.
 - Conventional Commits mit Scope = Rolle/Bereich, Beschreibung auf Deutsch: `feat(k3s): …`, `fix(common): …`, `docs(…): …`. Typen: feat fix docs chore refactor test ci build perf style revert.
-  `feat`/`fix` lösen über semantic-release ein Release aus (zentraler Workflow in `pkr-lab/.github`, CHANGELOG.md und Tag `vX.Y.Z`). Der Commitlint-Check läuft auf PRs; lokal prüft `git config core.hooksPath .githooks` das Format.
+  `feat`/`fix` lösen über semantic-release ein Release aus (zentraler Workflow in `pkr-lab/.github`, GitHub-Release und Tag `vX.Y.Z`; `release.yml` setzt `changelog: false`, weil `main` nur per PR änderbar ist, CHANGELOG.md wird deshalb nicht fortgeschrieben). Der Commitlint-Check läuft auf PRs; lokal prüft `git config core.hooksPath .githooks` das Format.
 - Ein PR = eine Änderung inkl. zugehöriger Doku. Renovate-PRs nicht manuell nachbauen.
