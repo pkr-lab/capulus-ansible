@@ -12,10 +12,12 @@
     src: /var/lib/rancher/k3s/server/node-token
   delegate_to: "{{ k3s_server_host }}"
   register: k3s_agent_token_raw
+  no_log: true
 
 - name: node-token von k3s als fakt setzen
   ansible.builtin.set_fact:
     k3s_node_token: "{{ k3s_agent_token_raw.content | b64decode | trim }}"
+  no_log: true
 
 - name: verzeichnis /etc/rancher/k3s anlegen
   ansible.builtin.file:
@@ -32,6 +34,7 @@
     owner: root
     group: root
     mode: '0600'
+  no_log: true
   notify: k3s-agent neu starten
 
 - name: prüfen ob k3s bereits installiert ist

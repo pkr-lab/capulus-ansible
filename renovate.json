@@ -19,6 +19,53 @@
       "matchStrings": ["k3s_helm_release: \"(?<currentValue>v[0-9.]+)\""],
       "depNameTemplate": "helm/helm",
       "datasourceTemplate": "github-releases"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^roles/ollama_pc/defaults/main\\.yml$/"],
+      "matchStrings": ["ollama_pc_version: \"(?<currentValue>[0-9.]+)\""],
+      "depNameTemplate": "ollama/ollama",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>.+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^roles/vmagent/defaults/main\\.yml$/"],
+      "matchStrings": ["vmagent_version: \"(?<currentValue>[0-9.]+)\""],
+      "depNameTemplate": "VictoriaMetrics/VictoriaMetrics",
+      "datasourceTemplate": "github-releases",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^roles/alert_caller/defaults/main\\.yml$/"],
+      "matchStrings": ["alert_caller_baresip_version: \"(?<currentValue>[0-9.]+)\""],
+      "depNameTemplate": "baresip/baresip",
+      "datasourceTemplate": "github-tags",
+      "extractVersionTemplate": "^v(?<version>\\d+\\.\\d+\\.\\d+)$"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^roles/alert_caller/defaults/main\\.yml$/"],
+      "matchStrings": ["alert_caller_piper_version: \"(?<currentValue>[0-9.]+)\""],
+      "depNameTemplate": "piper-tts",
+      "datasourceTemplate": "pypi"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^roles/cups_print_server/defaults/main\\.yml$/"],
+      "matchStrings": ["cups_print_server_qpdl_repo_version: \"(?<currentDigest>[a-f0-9]{40})\""],
+      "depNameTemplate": "ScumCoder/splix",
+      "datasourceTemplate": "git-refs",
+      "packageNameTemplate": "https://gitlab.com/ScumCoder/splix.git",
+      "currentValueTemplate": "patches"
+    },
+    {
+      "customType": "regex",
+      "managerFilePatterns": ["/^roles/vaultwarden_restore/defaults/main\\.yml$/"],
+      "matchStrings": ["vaultwarden_restore_image: \"alpine:(?<currentValue>[0-9.]+)\""],
+      "depNameTemplate": "alpine",
+      "datasourceTemplate": "docker"
     }
   ],
   "minimumReleaseAge": "3 days",
@@ -29,6 +76,21 @@
     {
       "matchPackageNames": ["helm/helm"],
       "allowedVersions": "/^v3\\./"
+    },
+    {
+      "matchPackageNames": ["ollama/ollama"],
+      "automerge": false,
+      "prBodyNotes": ["Vor dem Merge ollama_pc_install_script_sha256 in roles/ollama_pc/defaults/main.yml für das neue install.sh aktualisieren."]
+    },
+    {
+      "matchPackageNames": ["VictoriaMetrics/VictoriaMetrics"],
+      "automerge": false,
+      "prBodyNotes": ["Vor dem Merge vmagent_sha256 in roles/vmagent/defaults/main.yml für das neue vmutils-Archiv aktualisieren."]
+    },
+    {
+      "matchPackageNames": ["baresip/baresip"],
+      "automerge": false,
+      "prBodyNotes": ["Die Version gilt für baresip und re. Vor dem Merge prüfen, ob die Patches aus alert_caller_core_ref noch passen."]
     }
   ],
   "prConcurrentLimit": 5,

@@ -80,7 +80,7 @@ semaphore_projects:
         active: true
 
   - name: controlplane-1
-    description: "Deploy k3s-Agent + Watchdogs auf controlplane-1 (192.168.178.95)."
+    description: "Deploy k3s-Server + Watchdogs auf controlplane-1 (192.168.178.95)."
     repository:
       name: home-server-git
       url: "{{ semaphore_ansible_repo_url }}"
@@ -104,7 +104,7 @@ semaphore_projects:
         inventory: controlplane_1_only
         environment: default-env
         vault_key: vault-password
-        description: "apt-Update, k3s-Agent, thermal_watchdog, resource_watchdog auf controlplane-1."
+        description: "apt-Update, k3s-Server, thermal_watchdog, resource_watchdog auf controlplane-1."
 
   - name: worker-1
     description: "Deploy k3s-Agent + Watchdogs auf worker-1."
@@ -169,6 +169,7 @@ semaphore_projects:
         ssh_key: semaphore-ssh-key
         content: |
           [xibo_displays]
+          infotafel ansible_host=100.105.105.92 ansible_user=pela xibo_kiosk_user=pela
     templates:
       - name: "Deploy xibosignage Displays"
         playbook: xibo-kiosks.yml
