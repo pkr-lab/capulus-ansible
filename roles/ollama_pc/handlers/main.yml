@@ -6,7 +6,7 @@
   listen: ollama_pc_daemon_reload
 
 - name: initramfs neu bauen
-  ansible.builtin.command: dracut --force --regenerate-all
+  ansible.builtin.command: update-initramfs -u -k all
   changed_when: true
   listen: ollama_pc_rebuild_initramfs
 
