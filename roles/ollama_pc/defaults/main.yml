@@ -1,6 +1,6 @@
 ---
 
-ollama_pc_version: "0.40.16"
+ollama_pc_version: "0.40.26"
 ollama_pc_install_script_url: "https://raw.githubusercontent.com/ollama/ollama/v{{ ollama_pc_version }}/scripts/install.sh"
 ollama_pc_install_script_sha256: "25f64b810b947145095956533e1bdf56eacea2673c55a7e586be4515fc882c9f"
 
