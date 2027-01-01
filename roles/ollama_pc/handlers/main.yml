@@ -16,3 +16,10 @@
     state: restarted
   when: not (ollama_pc_dry_run_without_ollama | default(false))
   listen: ollama_pc_restart_ollama
+
+- name: vorrang-proxy neu starten
+  ansible.builtin.systemd:
+    name: ollama-priority-proxy.service
+    state: restarted
+  when: not ansible_check_mode
+  listen: ollama_pc_restart_priority_proxy

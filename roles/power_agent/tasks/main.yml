@@ -37,6 +37,23 @@
   no_log: true
   when: power_agent_enabled | bool
 
+- name: nur-wecken-token erzeugen (falls noch nicht vorhanden)
+  ansible.builtin.shell:
+    cmd: "umask 077 && openssl rand -hex 32 > {{ power_agent_wake_token_path }}"
+    creates: "{{ power_agent_wake_token_path }}"
+  when:
+    - power_agent_enabled | bool
+    - power_agent_wake_bind_address | length > 0
+
+- name: nur-wecken-token einlesen
+  ansible.builtin.slurp:
+    src: "{{ power_agent_wake_token_path }}"
+  register: power_agent_wake_token_raw
+  no_log: true
+  when:
+    - power_agent_enabled | bool
+    - power_agent_wake_bind_address | length > 0
+
 - name: bekannte hostschlüssel der worker aus der root-known_hosts lesen
   ansible.builtin.command: "ssh-keygen -F {{ item.ansible_host }} -f /root/.ssh/known_hosts"
   check_mode: false
@@ -110,6 +127,7 @@
   when: power_agent_enabled | bool
   vars:
     power_agent_token: "{{ power_agent_token_raw.content | b64decode | trim }}"
+    power_agent_wake_token: "{{ power_agent_wake_token_raw.content | default('') | b64decode | trim }}"
   notify: power-agent neu starten
 
 - name: systemd-Unit deployen

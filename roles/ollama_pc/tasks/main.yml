@@ -250,6 +250,34 @@
     - ollama_pc_deaktivieren_result is failed
     - "'Could not find' not in (ollama_pc_deaktivieren_result.msg | default(''))"
 
+- name: vorrang-proxy deployen
+  ansible.builtin.copy:
+    src: ollama-priority-proxy.py
+    dest: /usr/local/bin/ollama-priority-proxy.py
+    owner: root
+    group: root
+    mode: "0755"
+  notify: ollama_pc_restart_priority_proxy
+
+- name: systemd-unit für den vorrang-proxy deployen
+  ansible.builtin.template:
+    src: ollama-priority-proxy.service.j2
+    dest: /etc/systemd/system/ollama-priority-proxy.service
+    owner: root
+    group: root
+    mode: "0644"
+  notify:
+    - ollama_pc_daemon_reload
+    - ollama_pc_restart_priority_proxy
+
+- name: vorrang-proxy aktivieren und starten
+  ansible.builtin.systemd:
+    name: ollama-priority-proxy.service
+    daemon_reload: true
+    enabled: true
+    state: started
+  ignore_errors: "{{ ansible_check_mode }}"
+
 - name: ufw-regeln für ssh anlegen
   community.general.ufw:
     rule: allow
@@ -272,6 +300,18 @@
   retries: 3
   delay: 5
   loop: "{{ ollama_pc_ufw_allowed_sources }}"
+  when: ollama_pc_ufw_enabled | bool
+
+- name: ufw-regeln für den vorrang-proxy anlegen
+  community.general.ufw:
+    rule: allow
+    port: "{{ ollama_pc_priority_proxy_port | string }}"
+    proto: tcp
+    from_ip: "{{ item }}"
+    comment: "Ollama Vorrang-Proxy (Plaudi)"
+  retries: 3
+  delay: 5
+  loop: "{{ ollama_pc_priority_proxy_sources }}"
   when: ollama_pc_ufw_enabled | bool
 
 - name: ufw mit standardrichtlinie deny aktivieren
