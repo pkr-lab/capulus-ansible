@@ -1,7 +1,7 @@
 ---
 vmagent_enabled: true
 
-vmagent_version: "1.149.0"
+vmagent_version: "1.159.0"
 
 vmagent_arch: "arm"
 
