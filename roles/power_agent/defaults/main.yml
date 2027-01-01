@@ -10,6 +10,10 @@ power_agent_known_hosts_path: /etc/power-agent/known_hosts
 
 power_agent_token_path: /etc/power-agent/token
 
+power_agent_wake_bind_address: ""
+power_agent_wake_port: 9103
+power_agent_wake_token_path: /etc/power-agent/wake-token
+
 power_agent_backlight_path: /sys/class/backlight/intel_backlight/brightness
 power_agent_backlight_max_path: /sys/class/backlight/intel_backlight/max_brightness
 power_agent_bl_power_path: /sys/class/backlight/intel_backlight/bl_power

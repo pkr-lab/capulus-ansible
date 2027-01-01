@@ -1,0 +1,22 @@
+[Unit]
+Description=Vorrang-Proxy vor Ollama fuer Aufrufer mit niedriger Prioritaet
+After=network-online.target ollama.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+Environment="PORT={{ ollama_pc_priority_proxy_port }}"
+Environment="UPSTREAM_PORT={{ ollama_pc_port }}"
+Environment="QUIET_SECONDS={{ ollama_pc_priority_proxy_quiet_seconds }}"
+ExecStart=/usr/bin/python3 /usr/local/bin/ollama-priority-proxy.py
+Restart=always
+RestartSec=5
+DynamicUser=yes
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_INET6
+
+[Install]
+WantedBy=multi-user.target

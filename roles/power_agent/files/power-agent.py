@@ -23,6 +23,10 @@ KUBECONFIG_PATH = os.environ["KUBECONFIG_PATH"]
 STATE_DIR = os.environ["STATE_DIR"]
 POWEROFF_BIN = os.environ.get("POWEROFF_BIN", "/usr/sbin/poweroff")
 NODE_NAME = os.environ["NODE_NAME"]
+WAKE_TOKEN = os.environ.get("WAKE_TOKEN", "")
+WAKE_BIND_ADDRESS = os.environ.get("WAKE_BIND_ADDRESS", "")
+WAKE_PORT = int(os.environ.get("WAKE_PORT", "9103"))
+WAKE_TARGETS = set(os.environ.get("WAKE_TARGETS", "").split())
 
 TARGETS = {}
 for entry in os.environ.get("TARGETS", "").split():
@@ -214,8 +218,39 @@ class Handler(BaseHTTPRequestHandler):
         log(format % args)
 
 
+class WakeOnlyHandler(Handler):
+    def _authorized(self):
+        header = self.headers.get("Authorization", "")
+        return hmac.compare_digest(header.encode("utf-8"), f"Bearer {WAKE_TOKEN}".encode("utf-8"))
+
+    def do_GET(self):
+        self._json(404, {"error": "not found"})
+
+    def do_PUT(self):
+        self._json(404, {"error": "not found"})
+
+    def do_POST(self):
+        if not self._authorized():
+            return self._json(401, {"error": "invalid bearer token"})
+        if self.path != "/wake":
+            return self._json(404, {"error": "not found"})
+        body = self._read_json_body()
+        target = body.get("target") if isinstance(body, dict) else None
+        if not isinstance(target, str) or target not in WAKE_TARGETS or target not in TARGETS:
+            return self._json(400, {"error": "unknown target"})
+        try:
+            wake_target(target)
+        except subprocess.SubprocessError as exc:
+            return self._json(502, {"error": str(exc)})
+        return self._json(200, {"status": "ok"})
+
+
 def main():
     os.makedirs(STATE_DIR, exist_ok=True)
+    if WAKE_TOKEN and WAKE_BIND_ADDRESS:
+        wake_server = ThreadingHTTPServer((WAKE_BIND_ADDRESS, WAKE_PORT), WakeOnlyHandler)
+        threading.Thread(target=wake_server.serve_forever, daemon=True).start()
+        log(f"wake-only listening on {WAKE_BIND_ADDRESS}:{WAKE_PORT}, targets={sorted(WAKE_TARGETS)}")
     server = ThreadingHTTPServer((BIND_ADDRESS, PORT), Handler)
     log(f"listening on {BIND_ADDRESS}:{PORT}, targets={list(TARGETS)}")
     server.serve_forever()
