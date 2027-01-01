@@ -39,7 +39,7 @@ alert_caller_static_announcement: false
 alert_caller_manage_firewall: true
 
 alert_caller_piper_dir: /opt/piper
-alert_caller_piper_version: "1.8.0"
+alert_caller_piper_version: "1.9.3"
 alert_caller_piper_voice: de_DE-thorsten-high
 
 alert_caller_sip_user: capulus-core
