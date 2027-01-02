@@ -13,6 +13,7 @@ ollama_pc_context_length: 16384
 
 ollama_pc_models:
   - gemma3:27b-it-q8_0
+  - gemma3:12b-it-qat
 ollama_pc_pull_timeout_seconds: 7200
 
 ollama_pc_interface: "{{ ansible_default_ipv4.interface }}"
